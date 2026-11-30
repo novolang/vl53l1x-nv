@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.2 — 2026-11-30
+
+### Changed
+
+- `rd32` and the result and identity reads read their 16-bit and 32-bit values with `bytes.read_u16_be` and `bytes.read_u32_be` in place of shifts and ors.  No signature and no answer changes.
+- The toolchain floor is 0.26.7, the release in which `bytes.read_u16_be` and `bytes.read_u32_be` over a device buffer link the shared reader of their width and order.
+
 ## 0.2.1 — 2026-11-27
 
 The README example and `examples/range_reader.nv` call `sensor.set_mode` and `sensor.set_budget_ms` without a binding.  No signature of the package changed.

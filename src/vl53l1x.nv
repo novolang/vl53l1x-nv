@@ -339,7 +339,7 @@ pub fn rd32<P: Vl53l1xPort>(p: P, reg: Int) -> ?Int [hw]
     var b: DevBytes = Vec.new()
     if not p.read_regs(reg, 4, var b)
         return None
-    Some((b[0] as Int << 24) | (b[1] as Int << 16) | (b[2] as Int << 8) | b[3] as Int)
+    Some(bytes.read_u32_be(b, 0))
 
 // Writes one register: whether the part acknowledged.
 pub @deprecated(since = "0.2.0", replace_with = "RegPort.write_reg")
@@ -374,7 +374,7 @@ pub fn id_read<P: Vl53l1xPort>(p: P) -> ?DeviceId [hw]
     var b: DevBytes = Vec.new()
     if not p.read_regs(REG_MODEL, 3, var b)
         return None
-    let who = (b[0] as Int << 8) | b[1] as Int
+    let who = bytes.read_u16_be(b, 0)
     if who != MODEL_ID
         return None
     Some(DeviceId { who: who, rev: Some(b[2] as Int) })
@@ -830,10 +830,10 @@ pub fn result_read<P: Vl53l1xPort>(p: P) -> ?Vl53Result [hw]
     Some(Vl53Result {
         raw_status: b[0] as Int & 0x1F,
         stream: b[2] as Int,
-        spads: ((b[3] as Int << 8) | b[4] as Int) >> 8,
-        ambient_kcps: ((b[7] as Int << 8) | b[8] as Int) * 8,
-        signal_kcps: ((b[15] as Int << 8) | b[16] as Int) * 8,
-        range_mm: (b[13] as Int << 8) | b[14] as Int })
+        spads: bytes.read_u16_be(b, 3) >> 8,
+        ambient_kcps: bytes.read_u16_be(b, 7) * 8,
+        signal_kcps: bytes.read_u16_be(b, 15) * 8,
+        range_mm: bytes.read_u16_be(b, 13) })
 
 // Waits for a result, at most 1.1 s, and reads it.
 pub fn result_wait<P: Vl53l1xPort>(p: P) -> ?Vl53Result [hw]
